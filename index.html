@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>童趣屋片單編輯器</title>
+<meta name="description" content="童趣屋放映園地播放清單編輯器：手機、平板、電腦都能用，片單存在 GitHub。">
+<meta name="theme-color" content="#FF6B9D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="童趣屋片單編輯器">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --pink:#FF6B9D; --pink2:#FF8FB1; --purple:#8B7CFF; --purple2:#6C5CE7;
+    --lav:#D8CFF5; --ink:#2D2A4A; --muted:#6B6690;
+    --bg1:#DCEEFF; --bg2:#E8E0FF; --bg3:#FFE9F3;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 45%, var(--bg3) 100%) fixed;
+    min-height:100vh;
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:12px 12px 90px;}
+  /* ---- 頂標：永遠置中，返回按鈕浮在左邊，不會把標題擠歪 ---- */
+  .topbar{position:relative; text-align:center; padding:6px 0 10px; min-height:64px;}
+  .backbtn{position:absolute; left:0; top:50%; transform:translateY(-50%);
+    background:var(--pink); color:#fff; border:0; border-radius:999px;
+    min-height:48px; padding:0 20px; font-size:18px; font-weight:700; cursor:pointer;
+    box-shadow:0 3px 0 #E75480;}
+  .backbtn:active{transform:translateY(-48%);}
+  .title-pill{display:inline-block; background:#fff; border:3px solid var(--pink);
+    border-radius:999px; padding:8px 26px; font-size:clamp(22px, 5vw, 32px); font-weight:900;
+    letter-spacing:2px; box-shadow:0 4px 14px rgba(255,107,157,.25); max-width:calc(100% - 130px);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; vertical-align:middle;}
+  .title-pill .c:nth-child(5n+1){color:#FF6B9D;} .title-pill .c:nth-child(5n+2){color:#FF9F43;}
+  .title-pill .c:nth-child(5n+3){color:#2ECC71;} .title-pill .c:nth-child(5n+4){color:#54A0FF;}
+  .title-pill .c:nth-child(5n+5){color:#A55EEA;}
+  .rainbow-deco{position:absolute; right:2px; top:-6px; width:110px; height:60px; pointer-events:none; opacity:.9;}
+  /* ---- 按鈕 ---- */
+  .btnrow{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:6px 0 14px;}
+  button{font-family:inherit; cursor:pointer;}
+  .btn{border:0; border-radius:999px; color:#fff; font-weight:800; font-size:17px;
+    min-height:52px; padding:0 22px; box-shadow:0 3px 0 rgba(0,0,0,.12);}
+  .btn-pink{background:linear-gradient(180deg, var(--pink2), var(--pink));}
+  .btn-purple{background:linear-gradient(180deg, #9B8CFF, var(--purple));}
+  .btn-green{background:linear-gradient(180deg, #58D68D, #2ECC71);}
+  .btn-gray{background:#fff; color:var(--ink); border:2px solid var(--lav);}
+  .btn-danger{background:linear-gradient(180deg, #FF7B7B, #FF5252);}
+  .btn:active{transform:translateY(2px); box-shadow:none;}
+  .btn:disabled{opacity:.5;}
+  .btn-big{width:100%; font-size:19px;}
+  /* ---- 卡片 ---- */
+  .grid-themes{display:grid; grid-template-columns:1fr; gap:14px;}
+  @media (min-width:700px){ .grid-themes{grid-template-columns:1fr 1fr;} }
+  .grid-items{display:grid; grid-template-columns:1fr; gap:14px;}
+  @media (min-width:600px){ .grid-items{grid-template-columns:1fr 1fr;} }
+  @media (min-width:1000px){ .grid-items{grid-template-columns:1fr 1fr 1fr;} }
+  .card{background:#fff; border:2px solid var(--lav); border-radius:22px;
+    box-shadow:0 4px 14px rgba(139,124,255,.18); overflow:hidden; cursor:pointer; text-align:left; padding:0;}
+  .card:hover{border-color:var(--pink);}
+  .card .thumb{width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:linear-gradient(135deg,#C9B8FF,#FFD6E8);}
+  .card .thumb-ph{display:flex; align-items:center; justify-content:center; width:100%; aspect-ratio:16/9;
+    background:linear-gradient(135deg,#C9B8FF,#FFD6E8); color:#fff; font-size:56px;}
+  .card .body{padding:12px 14px 14px;}
+  .card .name{font-size:19px; font-weight:800; margin:0 0 6px;}
+  .card .meta{font-size:14px; color:var(--muted);}
+  .tag{display:inline-block; background:#FFE3EE; color:#D6336C; border-radius:999px;
+    padding:2px 10px; font-size:13px; font-weight:700; margin-top:6px;}
+  .tag.live{background:#FFE3E3; color:#E03131;}
+  .tag.video{background:#E3F2FF; color:#1971C2;}
+  .theme-row{display:flex; gap:12px; align-items:center;}
+  .theme-row .thumb, .theme-row .thumb-ph{width:120px; flex:0 0 120px; aspect-ratio:4/3; border-radius:14px;}
+  /* ---- 表單 ---- */
+  .form{background:#fff; border:2px solid var(--lav); border-radius:22px; padding:18px;
+    box-shadow:0 4px 14px rgba(139,124,255,.18);}
+  .form label{display:block; font-weight:800; font-size:16px; margin:14px 0 6px;}
+  .form label:first-child{margin-top:0;}
+  .form input[type=text], .form input[type=url], .form input[type=password], .form select, .form textarea{
+    width:100%; border:2px solid var(--lav); border-radius:14px; padding:13px 14px;
+    font-size:17px; font-family:inherit; background:#fff; color:var(--ink);}
+  .form input:focus, .form select:focus, .form textarea:focus{outline:3px solid #FFD0DE; border-color:var(--pink);}
+  .form textarea{resize:vertical; min-height:90px;}
+  .urlrow{display:flex; gap:8px;}
+  .urlrow input{flex:1; min-width:0;}
+  .hint{font-size:14px; color:var(--muted); line-height:1.6; margin:10px 0 0;}
+  .checkline{display:flex; gap:8px; align-items:flex-start; font-size:15px; margin-top:14px; line-height:1.5;}
+  .checkline input{width:22px; height:22px; accent-color:var(--pink); flex:0 0 22px; margin-top:2px;}
+  .field-note{font-size:13px; color:var(--muted); margin-top:4px;}
+  /* ---- 其他 ---- */
+  .section-title{text-align:center; font-size:18px; font-weight:800; margin:4px 0 12px;}
+  .search{width:100%; border:2px solid var(--lav); border-radius:999px; padding:13px 18px;
+    font-size:17px; font-family:inherit; margin-bottom:14px; background:#fff;}
+  .search:focus{outline:3px solid #FFD0DE; border-color:var(--pink);}
+  .toolbar{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:0 0 14px;}
+  .toolbar .btn{min-height:44px; font-size:15px; padding:0 16px;}
+  .statusbar{position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.95);
+    border-top:2px solid var(--lav); padding:10px 14px; font-size:14px; text-align:center;
+    color:var(--ink); z-index:50;}
+  .empty{text-align:center; color:var(--muted); padding:40px 10px; font-size:17px; line-height:1.8;}
+  .bunny{position:fixed; left:6px; bottom:46px; width:92px; z-index:5; pointer-events:none; opacity:.95;}
+  @media (max-width:600px){ .bunny{width:64px;} }
+  .modal-bg{position:fixed; inset:0; background:rgba(45,42,74,.45); display:none;
+    align-items:flex-start; justify-content:center; z-index:100; padding:20px 12px; overflow:auto;}
+  .modal-bg.open{display:flex;}
+  .modal{background:#fff; border-radius:22px; border:2px solid var(--lav); max-width:560px; width:100%;
+    padding:20px; box-shadow:0 10px 30px rgba(0,0,0,.25);}
+  .modal h2{text-align:center; margin:0 0 12px; font-size:21px;}
+  .modal .btnrow{margin-top:16px;}
+  .log-item{border-bottom:1px solid #EFEAFE; padding:10px 2px; font-size:15px; line-height:1.6;}
+  .log-item .d{color:var(--muted); font-size:13px;}
+  .err{color:#E03131;} .warn{color:#E8590C;}
+  .check-item{padding:8px 2px; border-bottom:1px solid #EFEAFE; font-size:15px; line-height:1.6;}
+  .hidden{display:none !important;}
+  .pill-count{background:#FFE3EE; color:#D6336C; border-radius:999px; padding:2px 10px; font-size:13px; font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <!-- 彩虹裝飾 -->
+  <svg class="rainbow-deco" viewBox="0 0 110 60" aria-hidden="true">
+    <path d="M5 60 A50 50 0 0 1 105 60" fill="none" stroke="#FF6B6B" stroke-width="7"/>
+    <path d="M12 60 A43 43 0 0 1 98 60" fill="none" stroke="#FFA94D" stroke-width="7"/>
+    <path d="M19 60 A36 36 0 0 1 91 60" fill="none" stroke="#FFD43B" stroke-width="7"/>
+    <path d="M26 60 A29 29 0 0 1 84 60" fill="none" stroke="#69DB7C" stroke-width="7"/>
+    <path d="M33 60 A22 22 0 0 1 77 60" fill="none" stroke="#4DABF7" stroke-width="7"/>
+    <path d="M40 60 A15 15 0 0 1 70 60" fill="none" stroke="#9775FA" stroke-width="7"/>
+  </svg>
+
+  <!-- 首頁：主題列表 -->
+  <section id="view-themes">
+    <div class="topbar">
+      <span class="title-pill" id="title-home"></span>
+    </div>
+    <div class="btnrow">
+      <button class="btn btn-pink" id="btn-download">⬇ 從 GitHub 下載</button>
+      <button class="btn btn-purple" id="btn-upload">↻ 同步到 GitHub</button>
+      <button class="btn btn-gray" id="btn-gh-settings">⚙ GitHub 設定</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn btn-gray" id="btn-check">🔍 檢查清單</button>
+      <button class="btn btn-gray" id="btn-log">📋 更新紀錄</button>
+      <button class="btn btn-gray" id="btn-save-local">💾 下載 catalog.json</button>
+    </div>
+    <label class="section-title" for="wish-url" style="display:block">許願池網址</label>
+    <input class="search" type="url" id="wish-url" placeholder="許願池 Google Apps Script 網址">
+    <div class="grid-themes" id="theme-grid"></div>
+    <div class="empty hidden" id="theme-empty">還沒有主題，按下面新增一個吧。</div>
+    <div style="height:16px"></div>
+    <input class="search" type="text" id="new-theme-name" placeholder="新主題名稱，例如：奇妙萌可">
+    <button class="btn btn-pink btn-big" id="btn-add-theme">＋ 新增主題</button>
+    <p class="hint" style="text-align:center">片單存在 GitHub（austin7195/kidsplayer-data），App 下次開啟就會讀到新片單。<br>GitHub 有幾分鐘快取，剛同步完 App 沒看到新的，等一下或重開 App 再看。</p>
+  </section>
+
+  <!-- 第二頁：項目列表 -->
+  <section id="view-items" class="hidden">
+    <div class="topbar">
+      <button class="backbtn" id="btn-back-themes">◀ 返回</button>
+      <span class="title-pill" id="title-theme"></span>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-gray" id="btn-rename-theme">✏ 改名</button>
+      <button class="btn btn-gray" id="btn-move-theme-up">↑ 主題上移</button>
+      <button class="btn btn-gray" id="btn-move-theme-down">↓ 主題下移</button>
+      <button class="btn btn-danger" id="btn-delete-theme">🗑 刪除主題</button>
+    </div>
+    <input class="search" type="text" id="item-search" placeholder="輸入關鍵字可以篩選項目">
+    <div class="grid-items" id="item-grid"></div>
+    <div class="empty hidden" id="item-empty">這個主題還沒有項目，按下面新增一個吧。</div>
+    <div style="height:16px"></div>
+    <button class="btn btn-pink btn-big" id="btn-new-item">＋ 新增項目</button>
+  </section>
+
+  <!-- 第三頁：編輯項目 -->
+  <section id="view-edit" class="hidden">
+    <div class="topbar">
+      <button class="backbtn" id="btn-back-items">◀ 返回</button>
+      <span class="title-pill" id="title-edit"></span>
+    </div>
+    <div class="form">
+      <label for="f-title">標題</label>
+      <input type="text" id="f-title" placeholder="例如：奇妙！萌可 第3季">
+      <label for="f-type">類型</label>
+      <select id="f-type">
+        <option value="playlist">playlist（播放清單）</option>
+        <option value="live">live（直播）</option>
+        <option value="video">video（單部影片）</option>
+      </select>
+      <label for="f-url">YouTube 網址或嵌入碼</label>
+      <div class="urlrow">
+        <input type="text" id="f-url" placeholder="貼影片網址、播放清單網址或整段 &lt;iframe&gt; 嵌入碼">
+        <button class="btn btn-pink" id="btn-parse" style="flex:0 0 auto">✨ 解析網址</button>
+      </div>
+      <p class="field-note">播放清單的嵌入碼要整段貼，裡面一定要有 list=PL... 才抓得到；只有 /embed/videoseries 沒有 list= 是抓不到的。</p>
+      <label for="f-id">ID</label>
+      <input type="text" id="f-id" placeholder="影片 11 碼 ID，或播放清單 PL 開頭 ID">
+      <label for="f-cover">封面</label>
+      <select id="f-cover"></select>
+      <p class="field-note">auto = 自動。live / video 會用 YouTube 縮圖；播放清單在 App 裡自動抓封面。</p>
+      <label class="checkline"><input type="checkbox" id="f-auto-log" checked><span>儲存時自動把新增／移除的項目寫進更新紀錄（只寫新增和移除，改標題、改名、移動順序不寫）</span></label>
+      <div class="btnrow" style="margin-top:18px">
+        <button class="btn btn-pink" id="btn-item-add">＋ 新增項目</button>
+        <button class="btn btn-purple" id="btn-item-save">💾 儲存修改</button>
+        <button class="btn btn-danger" id="btn-item-delete">🗑 刪除項目</button>
+      </div>
+      <button class="btn btn-gray btn-big" id="btn-preview">▶ 在瀏覽器預覽這個 YouTube 連結</button>
+      <p class="hint">提醒：live / video 的 ID 是 11 碼；playlist 的 ID 通常是 PL 開頭、34 碼。有 14 個舊播放清單 ID 只有 13 碼，儲存前按「檢查清單」會列出來，請在 App 裡確認那幾組能正常播放。</p>
+    </div>
+  </section>
+</div>
+
+<!-- 兔子吉祥物 -->
+<svg class="bunny" viewBox="0 0 100 110" aria-hidden="true">
+  <ellipse cx="50" cy="102" rx="34" ry="7" fill="#E8E0FF"/>
+  <ellipse cx="35" cy="28" rx="9" ry="22" fill="#fff" stroke="#FFB3C7" stroke-width="2" transform="rotate(-8 35 28)"/>
+  <ellipse cx="65" cy="28" rx="9" ry="22" fill="#fff" stroke="#FFB3C7" stroke-width="2" transform="rotate(8 65 28)"/>
+  <ellipse cx="35" cy="30" rx="4" ry="14" fill="#FFD6E8" transform="rotate(-8 35 30)"/>
+  <ellipse cx="65" cy="30" rx="4" ry="14" fill="#FFD6E8" transform="rotate(8 65 30)"/>
+  <ellipse cx="50" cy="72" rx="30" ry="30" fill="#fff" stroke="#FFB3C7" stroke-width="2"/>
+  <circle cx="39" cy="66" r="4" fill="#2D2A4A"/><circle cx="61" cy="66" r="4" fill="#2D2A4A"/>
+  <circle cx="50" cy="76" r="3.5" fill="#FF8FB1"/>
+  <path d="M44 82 Q50 87 56 82" fill="none" stroke="#2D2A4A" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="33" cy="74" r="5" fill="#FFD6E8" opacity=".7"/><circle cx="67" cy="74" r="5" fill="#FFD6E8" opacity=".7"/>
+  <path d="M42 46 L50 38 L58 46" fill="none" stroke="#FFB3C7" stroke-width="3" stroke-linecap="round"/>
+</svg>
+
+<div class="statusbar" id="statusbar">就緒</div>
+
+<!-- GitHub 設定 -->
+<div class="modal-bg" id="modal-gh">
+  <div class="modal">
+    <h2>GitHub 設定</h2>
+    <div class="form" style="border:0; box-shadow:none; padding:0">
+      <label for="gh-owner">擁有者 owner</label>
+      <input type="text" id="gh-owner" value="austin7195">
+      <label for="gh-repo">倉庫 repo</label>
+      <input type="text" id="gh-repo" value="kidsplayer-data">
+      <label for="gh-branch">分支 branch</label>
+      <input type="text" id="gh-branch" value="main">
+      <label for="gh-path">檔案路徑 path</label>
+      <input type="text" id="gh-path" value="catalog.json">
+      <label for="gh-token">權杖 token（只存在這台裝置的瀏覽器裡，不會傳給別人）</label>
+      <input type="password" id="gh-token" placeholder="github_pat_...（Fine-grained token，Contents 讀寫）">
+      <p class="hint">下載公開倉庫不用權杖；同步到 GitHub 才需要。權杖到 GitHub 帳號設定 → Developer settings → Personal access tokens → Fine-grained tokens 產生，只勾 kidsplayer-data，Contents 讀寫，Metadata 唯讀。</p>
+    </div>
+    <div class="btnrow">
+      <button class="btn btn-pink" id="btn-gh-save">儲存設定</button>
+      <button class="btn btn-gray" id="btn-gh-clear">清除權杖</button>
+      <button class="btn btn-gray" id="btn-gh-close">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 檢查清單 -->
+<div class="modal-bg" id="modal-check">
+  <div class="modal">
+    <h2>檢查清單</h2>
+    <div id="check-body"></div>
+    <div class="btnrow"><button class="btn btn-pink" id="btn-check-close">關閉</button></div>
+  </div>
+</div>
+
+<!-- 更新紀錄 -->
+<div class="modal-bg" id="modal-log">
+  <div class="modal">
+    <h2>更新紀錄</h2>
+    <div id="log-body"></div>
+    <div class="btnrow"><button class="btn btn-pink" id="btn-log-close">關閉</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ================= 資料與設定 ================= */
+const GH_DEFAULT = { owner: "austin7195", repo: "kidsplayer-data", branch: "main", path: "catalog.json" };
+const RAW_URL = "https://raw.githubusercontent.com/austin7195/kidsplayer-data/main/catalog.json";
+const LS_CONFIG = "kidsplayer-github-config";
+const LS_DRAFT = "kidsplayer-catalog-draft";
+const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const RESERVED_IDS = ["videoseries", "embed", "watch", "playlist"];
+
+let data = { wishUrl: "", log: [], themes: [] };
+let githubSha = null;          // 上次從 GitHub 抓到的版本，同步時用來防覆蓋
+let baseline = null;           // 上次載入／儲存時的快照，更新紀錄用來比對新增／移除
+let currentThemeIdx = null;
+let currentItemIdx = null;
+let editingNew = false;        // 編輯頁是不是在新增一個項目
+
+const EMBEDDED_CATALOG = {"wishUrl": "https://script.google.com/macros/s/AKfycby-ntZSxwDAQt2kl2HOBBe0jNWIVO5Gm9SpYeuH0bj_iUJFmjF0-VxIH3kDC_p-K-Mg/exec", "log": [{"date": "2026-12-21", "text": "「奇妙萌可」修正「🔑奇妙! 萌可 第3季」的播放清單 ID（原為 videoseries，改為 PLtuA_vIBFHNElyJ_hFH6JVak__LCxDUPJ）"}, {"date": "2026-12-21", "text": "「奇妙萌可」新增「🔑奇妙! 萌可 第3季」"}, {"date": "2026-12-21", "text": "新增主題「奇妙萌可」（1 個播放清單）"}, {"date": "2026-12-15", "text": "Live直播 新增「家事小達人 直播」與「多米的恐龍狂歡派對 直播」"}, {"date": "2026-12-14", "text": "光之美少女 新增 2 部電影與 1 個播放清單"}, {"date": "2026-12-14", "text": "瑪莎與熊 新增 6 個播放清單"}, {"date": "2026-12-14", "text": "新增主題「瑪莎與熊」（1 個播放清單）"}, {"date": "2026-12-14", "text": "Live直播 新增「警長啦咘啦哆 直播」與「湯姆貓與傑利鼠 直播」"}, {"date": "2026-12-14", "text": "粉紅豬小妹 新增 4 個播放清單"}, {"date": "2026-12-14", "text": "新增主題「粉紅豬小妹」（1 個播放清單）"}, {"date": "2026-12-12", "text": "新增主題「注音學習篇」（1 個播放清單）"}, {"date": "2026-12-12", "text": "新增主題「媽媽老師」（10 個播放清單）"}, {"date": "2026-12-12", "text": "新增主題「鯊魚寶寶兒歌」（6 個播放清單）"}, {"date": "2026-12-12", "text": "Live直播 新增「鯊魚寶寶 聖誕節兒歌 直播」"}, {"date": "2026-12-12", "text": "新增「片源許願池」與「更新紀錄」"}], "themes": [{"name": "Live直播", "cover": "th_live", "dot": true, "items": [{"title": "東森幼幼金曲 直播", "type": "live", "id": "BjY_jXI15ks", "cover": "yoyo"}, {"title": "蠟筆小新 TV版 直播", "type": "live", "id": "kle4Kb3avS4", "cover": "live_shin"}, {"title": "蠟筆小新 劇場版 直播", "type": "live", "id": "jAX6TIKSPio", "cover": "live_shinm"}, {"title": "新哆啦A夢 直播", "type": "live", "id": "xTYgMy0ZMuo", "cover": "live_dora"}, {"title": "我們這一家 直播", "type": "live", "id": "g4pN3pK1XvY", "cover": "live_family"}, {"title": "中華一番 直播", "type": "live", "id": "M9NCwwyUPpQ", "cover": "live_chuka"}, {"title": "鯊魚寶寶 聖誕節兒歌    直播", "type": "live", "id": "rMuieWz4GRE", "cover": "auto"}, {"title": "警長啦咘啦哆 直播", "type": "live", "id": "AW9TMKGP_R8", "cover": "auto"}, {"title": "湯姆貓與傑利鼠 直播", "type": "live", "id": "rEKifG2XUZg", "cover": "auto"}, {"title": "家事小達人馬拉松 直播", "type": "live", "id": "8s6WrYhHPKA", "cover": "auto"}, {"title": "多米的恐龍狂歡派對    直播", "type": "live", "id": "_VTZ6SKmkD0", "cover": "auto"}]}, {"name": "貝貝彬兒歌", "cover": "auto", "items": [{"title": "貝貝彬 聖誕節兒歌", "type": "playlist", "id": "PLeJxwSRU-ZWI", "cover": "xmas"}, {"title": "貝貝彬 恐龍兒歌", "type": "playlist", "id": "PLGt1azYEPvzg", "cover": "dino"}, {"title": "貝貝彬 遊戲兒歌", "type": "playlist", "id": "PLUtXdYTXknzM", "cover": "games"}, {"title": "貝貝彬 交通工具兒歌", "type": "playlist", "id": "PLcNkvgGUnyZ8", "cover": "car"}, {"title": "貝貝彬 動物兒歌", "type": "playlist", "id": "PLmvbJUFMx9ZOa_XPrsBlQHEYgZrD7JDVb", "cover": "animal"}, {"title": "貝貝彬 跳舞系列", "type": "playlist", "id": "PLmvbJUFMx9ZN3mqVg7QpAUCHWe-JT0Gn7", "cover": "dance"}]}, {"name": "救援小英雄", "cover": "auto", "items": [{"title": "救援小英雄 S2", "type": "playlist", "id": "PLVpLCK4usJs0", "cover": "rescue_s2"}, {"title": "救援小英雄 S5", "type": "playlist", "id": "PLYN4eZs_WelM", "cover": "rescue"}]}, {"name": "東森幼幼台金曲", "cover": "auto", "items": [{"title": "台語兒歌", "type": "playlist", "id": "PLo_HY74ov2N2rrpzWYTIt2OZ84Ojm1AJz", "cover": "yoyo_tw"}, {"title": "YOYO點點名金曲 MV", "type": "playlist", "id": "PLo_HY74ov2N1X_i77hkzQUwVQ-jjfLP9K", "cover": "yoyo_mv"}, {"title": "熱門金曲卡通排行榜", "type": "playlist", "id": "PLo_HY74ov2N2et1uJujCj02oVFiG7XSJF", "cover": "yoyo_top"}, {"title": "客語版點點名金曲", "type": "playlist", "id": "PLo_HY74ov2N048FiOaNB6mCaLR6AsvVh9", "cover": "yoyo_hk"}, {"title": "Q版經典金曲 MV", "type": "playlist", "id": "PLo_HY74ov2N0OqMxr1XgzjLe1-QKaA36z", "cover": "yoyo_q"}, {"title": "YOYO一起唱", "type": "playlist", "id": "PLo_HY74ov2N1gKJ5RGRrLtPOazPwCEyvw", "cover": "yoyo_sing"}, {"title": "YOYO音樂盒", "type": "playlist", "id": "PLo_HY74ov2N27-SsCbtUeA51okoeE3NUA", "cover": "yoyo_box"}]}, {"name": "光之美少女", "cover": "auto", "items": [{"title": "美妙寵物光之美少女", "type": "playlist", "id": "PLPigENB3mw78", "cover": "precure"}, {"title": "名偵探光之美少女", "type": "playlist", "id": "PLancnXO_Y2yk", "cover": "precure2"}, {"title": "光之美少女電影 ALL STARS F（國語）", "type": "video", "id": "_yIsMq31uM4", "cover": "auto"}, {"title": "美妙寵物 光之美少女電影：心跳加速♡遊戲世界大冒險！（日語）", "type": "video", "id": "RvSncYnV1hc", "cover": "auto"}, {"title": "熱情閃耀！光之美少女", "type": "playlist", "id": "PLq5Jyqc0VQzR182pOCGxh5phf8g_syhfW", "cover": "auto"}]}, {"name": "碰碰狐和多奇", "cover": "auto", "items": [{"title": "和多奇一起玩顏色系列", "type": "video", "id": "XdKEuoagWzw", "cover": "colors"}, {"title": "和多奇一起踢足球", "type": "video", "id": "NV3GWWqdvVo", "cover": "soccer"}, {"title": "奇幻城嘉年華 音樂電影", "type": "video", "id": "tBLpdnL_wg8", "cover": "movie"}]}, {"name": "汪汪隊立大功", "cover": "auto", "items": [{"title": "水上救援", "type": "playlist", "id": "PLYCEcU_M9ywMS03iA1WBzebMgVCQnSuqu", "cover": "water"}, {"title": "空中救援", "type": "playlist", "id": "PLYCEcU_M9ywNk5unqQP7HWi8Yhf8K9K5S", "cover": "air"}, {"title": "消防救援", "type": "playlist", "id": "PLYCEcU_M9ywMTAMXjTBczBFKDEKuQALEj", "cover": "fire"}, {"title": "恐龍與叢林救援", "type": "playlist", "id": "PLBHL-A1Erx5U", "cover": "dino"}, {"title": "小礫與工程家族", "type": "playlist", "id": "PLFUKtiKiKlJE", "cover": "cons"}]}, {"name": "巧虎TV", "cover": "auto", "items": [{"title": "1-2歲適用", "type": "playlist", "id": "PLMyYSBfFp63H2uRcE1X8rR3nRaWsdg1Ai", "cover": "age1"}, {"title": "2-3歲（小小班適用）", "type": "playlist", "id": "PLMyYSBfFp63EjUFK9YLn_qzzAZAasJP1t", "cover": "age2"}, {"title": "3-4歲（小班生適用）", "type": "playlist", "id": "PLMyYSBfFp63EmPxdRCT86ryb-xQKcUh8l", "cover": "age3"}, {"title": "4-5歲（中班生適用）", "type": "playlist", "id": "PLMyYSBfFp63EhtaHi4fiDCSaSx7g7wO6_", "cover": "age4"}, {"title": "5-6歲（大班生適用）", "type": "playlist", "id": "PLMyYSBfFp63H7nV4megrwYY9PkCNL3dIn", "cover": "age5"}, {"title": "可愛巧虎島 S13", "type": "playlist", "id": "PLBaWgYb-4xpI", "cover": "island"}, {"title": "可愛巧虎島 S12", "type": "playlist", "id": "PLVWUlCriu9xQ", "cover": "island2"}]}, {"name": "Super Wings 中文版", "title": "Super Wings", "cover": "auto", "items": [{"title": "Super Wings S1", "type": "playlist", "id": "PLo_HY74ov2N2kF9wwBnib-QyY7zY_et7T", "cover": "sw1"}, {"title": "Super Wings S2", "type": "playlist", "id": "PLo_HY74ov2N2272pkz2foZXrjsTGD443z", "cover": "sw2"}, {"title": "Super Wings S3", "type": "playlist", "id": "PLo_HY74ov2N1CPsj0T5x7565jPU1p7iq8", "cover": "sw3"}, {"title": "Super Wings S4", "type": "playlist", "id": "PLo_HY74ov2N0QNQXPEkprrWw2ybHd6FOB", "cover": "sw4"}, {"title": "Super Wings S5", "type": "playlist", "id": "PLo_HY74ov2N2l2qdAIkUDIwFapRMzULH4", "cover": "sw5"}]}, {"name": "蠟筆小新", "cover": "auto", "items": [{"title": "蠟筆小新 TV版", "type": "playlist", "id": "PLDfDiflGwSuU4JCQiQBbzukgdGGKD81Jq", "cover": "live_shin"}]}, {"name": "鯊魚寶寶兒歌", "cover": "auto", "items": [{"title": "鯊魚寶寶醫生遊戲 全系列", "type": "playlist", "id": "PLoH5Hm_9zTv1XVGTGxD93N8qYlflBdPbc", "cover": "auto"}, {"title": "Baby Shark 睡前童謠有聲書", "type": "playlist", "id": "PLoH5Hm_9zTv0kJlyFJhkptM9Jk0iuHqwF", "cover": "auto"}, {"title": "鯊魚寶寶人氣兒歌 1", "type": "playlist", "id": "PLoH5Hm_9zTv3PEzT2OWh6AZb6QWr4Ywll", "cover": "auto"}, {"title": "鯊魚寶寶人氣兒歌 2", "type": "playlist", "id": "PLoH5Hm_9zTv0m4bZZgAQ24rYKYFC17Oni", "cover": "auto"}, {"title": "鯊魚寶寶人氣兒歌 3", "type": "playlist", "id": "PLoH5Hm_9zTv1hjYQ5D13ohnZ7gPA5MUNt", "cover": "auto"}, {"title": "鯊魚寶寶人氣兒歌 4", "type": "playlist", "id": "PLoH5Hm_9zTv1V3d7elhmcOV5R62nFs8BR", "cover": "auto"}]}, {"name": "媽媽老師", "cover": "auto", "items": [{"title": "動物小知識", "type": "playlist", "id": "PLwN20yop8FBZ8072HSN1_QjuGyjaiKkUd", "cover": "auto"}, {"title": "中國節慶與文化", "type": "playlist", "id": "PLwN20yop8FBbz1mD32UfpLDli4o4MEe_D", "cover": "auto"}, {"title": "生活能力好好學", "type": "playlist", "id": "PLwN20yop8FBZ99uDhpqdkdokwe7R27g45", "cover": "auto"}, {"title": "好奇科學 為什麼？怎麼會？", "type": "playlist", "id": "PLwN20yop8FBZWBFG6V7l78Lpg8ZPjIJkt", "cover": "auto"}, {"title": "戶外大冒險", "type": "playlist", "id": "PLwN20yop8FBYE-Ec38awRtIs4dB-UZjW2", "cover": "auto"}, {"title": "簡單科學小實驗", "type": "playlist", "id": "PLwN20yop8FBavwRiK2hYVUkdS_Jm_m9yr", "cover": "auto"}, {"title": "神奇昆蟲與小生物", "type": "playlist", "id": "PLwN20yop8FBZfHqu5fpgMeBN4NFZI9GTO", "cover": "auto"}, {"title": "冬天與節慶樂趣", "type": "playlist", "id": "PLQXhPvPZJOmI", "cover": "auto"}, {"title": "母親節特輯", "type": "playlist", "id": "PLwN20yop8FBZV41wWUvSWdmlX5ErkYV0r", "cover": "auto"}, {"title": "農曆新年", "type": "playlist", "id": "PLwN20yop8FBZBYRU99JcKVV4k6JMhA1pa", "cover": "auto"}]}, {"name": "注音學習篇", "cover": "auto", "items": [{"title": "注音學習篇", "type": "playlist", "id": "PLMcWo7WfMTKkb4VmnfoqjT3AtZa_JDvJF", "cover": "auto"}]}, {"name": "粉紅豬小妹", "cover": "auto", "items": [{"title": "小豬佩奇播放清單 2025", "type": "playlist", "id": "PL75pV8lKD9f4OdMu4qHbocJB5UveQEZBD", "cover": "auto"}, {"title": "小猪佩奇第三季", "type": "playlist", "id": "PL75pV8lKD9f5oSEbBkofqBApolYqeCPeD", "cover": "auto"}, {"title": "小猪佩奇第四季", "type": "playlist", "id": "PL75pV8lKD9f509NqmtXPgGW8s90cIVqoo", "cover": "auto"}, {"title": "粉紅豬小妹愛讀書📚", "type": "playlist", "id": "PL75pV8lKD9f573Dou_3a9ak3bf--7O-xV", "cover": "auto"}, {"title": "粉紅豬小妹 💪 要保持身體健康哦", "type": "playlist", "id": "PL75pV8lKD9f5Xb7WJyC_2R3IpLvxB1wJY", "cover": "auto"}]}, {"name": "瑪莎與熊", "cover": "auto", "items": [{"title": "瑪莎與熊", "type": "playlist", "id": "PL-WDURy0fRf9QySDgfAvvJIHGtYPK4Jjx", "cover": "auto"}, {"title": "瑪莎與熊: Season 1", "type": "playlist", "id": "PL-WDURy0fRf9ww9A97fr7xCXQJmsaQpxJ", "cover": "auto"}, {"title": "瑪莎與熊: Season 2", "type": "playlist", "id": "PL-WDURy0fRf-ktpTDIsQmCXLz8asx3EWB", "cover": "auto"}, {"title": "瑪莎與熊: Season 3", "type": "playlist", "id": "PL-WDURy0fRf93ORsBWu-ceV6J2o3p3fEm", "cover": "auto"}, {"title": "瑪莎與熊: Season 5", "type": "playlist", "id": "PL-WDURy0fRf9H6t9PQsH5jua0XYFCksoT", "cover": "auto"}, {"title": "瑪莎與熊: Season 6", "type": "playlist", "id": "PL-WDURy0fRf9fwGLq8_yT1UK0w7RJ0m1a", "cover": "auto"}, {"title": "瑪莎與熊: Season 7", "type": "playlist", "id": "PL-WDURy0fRf8Uh9CKipni7Kte80w8RWp5", "cover": "auto"}]}, {"name": "奇妙萌可", "cover": "auto", "items": [{"title": "⭐️閃耀流星！奇妙萌可 第5季", "type": "playlist", "id": "PLLCIfePOzfis", "cover": "auto"}, {"title": "🔑奇妙! 萌可 第3季", "type": "playlist", "id": "PLtuA_vIBFHNElyJ_hFH6JVak__LCxDUPJ", "cover": "auto"}]}]};
+
+function loadConfig() {
+  try {
+    const raw = localStorage.getItem(LS_CONFIG);
+    if (raw) return Object.assign({}, GH_DEFAULT, JSON.parse(raw));
+  } catch (e) {}
+  return Object.assign({}, GH_DEFAULT);
+}
+function saveConfig(cfg) {
+  try { localStorage.setItem(LS_CONFIG, JSON.stringify(cfg)); } catch (e) {}
+}
+let ghCfg = loadConfig();
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function setStatus(msg) { $("statusbar").textContent = msg; }
+function rainbowTitle(el, text) {
+  el.innerHTML = "";
+  for (const ch of String(text)) {
+    const s = document.createElement("span");
+    s.className = "c"; s.textContent = ch; el.appendChild(s);
+  }
+}
+function b64encodeUnicode(str) {
+  return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p) => String.fromCharCode(parseInt(p, 16))));
+}
+function b64decodeUnicode(b64) {
+  const bin = atob(b64.replace(/\n/g, ""));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder("utf-8").decode(bytes);
+}
+function snapshotBaseline() { baseline = JSON.parse(JSON.stringify(data)); }
+
+/* ================= YouTube 解析（跟桌面版一樣的規則） ================= */
+function parseYouTubeUrl(input) {
+  let url = (input || "").trim();
+  if (!url) return null;
+  // 嵌入碼：先把 src="..." 裡的網址抓出來，整段貼上也可以
+  let m = url.match(/src=["']([^"']+)["']/);
+  if (m) url = m[1];
+  else {
+    const found = url.match(/https?:\/\/[^\s"'<>]+/);
+    if (found && (found[0].includes("youtube") || found[0].includes("youtu.be"))) url = found[0];
+  }
+  // 直接貼 11 碼影片 ID
+  if (VIDEO_ID_RE.test(url)) return { type: "video", id: url };
+  // 直接貼 PL 開頭的播放清單 ID
+  if (/^PL[A-Za-z0-9_-]+$/.test(url)) return { type: "playlist", id: url };
+  let parsed;
+  try { parsed = new URL(url.includes("://") ? url : "https://" + url); }
+  catch (e) { return null; }
+  const q = parsed.searchParams;
+  // 有 list= 時優先當成 playlist
+  if (q.get("list")) {
+    const listId = q.get("list");
+    if (RESERVED_IDS.includes(listId)) return null;
+    return { type: "playlist", id: listId };
+  }
+  if (q.get("v")) {
+    const vid = q.get("v");
+    if (RESERVED_IDS.includes(vid)) return null;
+    return { type: "video", id: vid };
+  }
+  const parts = parsed.pathname.split("/").filter(Boolean);
+  // /live/XXXX、/shorts/XXXX、youtu.be/XXXX
+  // 注意：/embed/videoseries 不是影片 ID，那是播放清單嵌入碼的固定字，
+  // 真正的播放清單 ID 在網址的 list= 參數裡，上面已經先處理過了；
+  // 如果走到這裡還是 videoseries，代表嵌入碼裡根本沒有 list=，要當成解析失敗。
+  if (parts.length >= 2 && ["live", "shorts", "embed", "v"].includes(parts[0])) {
+    if (RESERVED_IDS.includes(parts[1])) return null;
+    return { type: "video", id: parts[1] };
+  }
+  if (parts.length >= 1 && parsed.hostname.includes("youtu.be")) {
+    if (RESERVED_IDS.includes(parts[0])) return null;
+    return { type: "video", id: parts[0] };
+  }
+  return null;
+}
+
+function youtubeUrlFor(item) {
+  if (item.type === "live") return "https://www.youtube.com/watch?v=" + item.id;
+  if (item.type === "video") return "https://www.youtube.com/watch?v=" + item.id;
+  return "https://www.youtube.com/playlist?list=" + item.id;
+}
+function thumbFor(item) {
+  // live / video 有直接的 YouTube 縮圖；播放清單沒有，只能放預留圖，App 端會自動抓封面
+  if ((item.type === "live" || item.type === "video") && VIDEO_ID_RE.test(item.id || "")) {
+    return "https://i.ytimg.com/vi/" + item.id + "/mqdefault.jpg";
+  }
+  return null;
+}
+
+/* ================= 檢查清單（跟桌面版一樣的規則） ================= */
+function validateCatalog(d) {
+  const problems = [];
+  const seen = new Set();
+  for (const theme of (d.themes || [])) {
+    for (const item of (theme.items || [])) {
+      const where = "「" + theme.name + "」/「" + item.title + "」";
+      const id = (item.id || "").trim();
+      if (!id) { problems.push({ level: "錯誤", msg: where + "：ID 是空的" }); continue; }
+      const key = item.type + ":" + id;
+      if (seen.has(key)) problems.push({ level: "錯誤", msg: where + "：ID 重複（" + id + "）" });
+      seen.add(key);
+      if (item.type === "live" || item.type === "video") {
+        if (!VIDEO_ID_RE.test(id)) problems.push({ level: "警告", msg: where + "：" + item.type + " 的 ID 應該是 11 碼（" + id + "）" });
+      } else if (item.type === "playlist") {
+        if (RESERVED_IDS.includes(id)) {
+          problems.push({ level: "錯誤", msg: where + "：ID 是「" + id + "」，這不是播放清單 ID，只是嵌入碼網址裡的固定字，真正的 ID 在嵌入碼的 list= 後面，請重新貼一次完整的嵌入碼或網址" });
+        } else if (!id.startsWith("PL")) {
+          problems.push({ level: "錯誤", msg: where + "：播放清單 ID 應該是 PL 開頭，現在是（" + id + "）" });
+        } else if (id.length < 20) {
+          problems.push({ level: "警告", msg: where + "：播放清單 ID 只有 " + id.length + " 碼（一般是 34 碼），請在 App 裡確認能正常播放（" + id + "）" });
+        }
+      }
+      if (/\s{2,}/.test(item.title || "") || (item.title || "") !== (item.title || "").trim()) {
+        problems.push({ level: "警告", msg: where + "：標題有多餘空格，建議整理" });
+      }
+    }
+  }
+  return problems;
+}
+
+/* ================= 更新紀錄：只寫新增／移除的項目 ================= */
+function itemKeys(d) {
+  const keys = {};
+  for (const theme of (d.themes || [])) {
+    for (const item of (theme.items || [])) {
+      const k = item.type + ":" + item.id;
+      if (!(k in keys)) keys[k] = { theme: theme.name, title: item.title };
+    }
+  }
+  return keys;
+}
+function computeLogChanges() {
+  if (!baseline) return [];
+  const oldK = itemKeys(baseline);
+  const newK = itemKeys(data);
+  const notes = [];
+  for (const k of Object.keys(newK)) if (!(k in oldK)) notes.push("「" + newK[k].theme + "」新增「" + newK[k].title + "」");
+  for (const k of Object.keys(oldK)) if (!(k in newK)) notes.push("刪除「" + oldK[k].title + "」");
+  return notes;
+}
+function applyAutoLog() {
+  if (!$("f-auto-log").checked) return "";
+  const notes = computeLogChanges();
+  if (!notes.length) return "";
+  const text = notes.join("；");
+  const today = todayStr();
+  const log = data.log || (data.log = []);
+  if (!(log.length && log[0].date === today && log[0].text === text)) {
+    log.unshift({ date: today, text });
+  }
+  return text;
+}
+
+/* ================= 畫面 ================= */
+function showView(name) {
+  for (const v of ["view-themes", "view-items", "view-edit"]) $(v).classList.toggle("hidden", v !== name);
+  window.scrollTo(0, 0);
+}
+function counts() {
+  const t = (data.themes || []).length;
+  const n = (data.themes || []).reduce((s, th) => s + (th.items || []).length, 0);
+  return t + " 個主題、" + n + " 個項目";
+}
+function coverCodes() {
+  const codes = new Set(["auto"]);
+  for (const th of (data.themes || [])) {
+    if (th.cover) codes.add(th.cover);
+    for (const it of (th.items || [])) if (it.cover) codes.add(it.cover);
+  }
+  return [...codes].sort();
+}
+function thumbHtml(item, cls) {
+  const url = thumbFor(item);
+  if (url) return '<img class="' + cls + '" src="' + esc(url) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;' + cls + ' thumb-ph&quot;>▶</div>\'">';
+  return '<div class="' + cls + ' thumb-ph">▶</div>';
+}
+
+function renderThemes() {
+  rainbowTitle($("title-home"), "童趣屋片單編輯器");
+  $("wish-url").value = data.wishUrl || "";
+  const grid = $("theme-grid");
+  grid.innerHTML = "";
+  const themes = data.themes || [];
+  $("theme-empty").classList.toggle("hidden", themes.length > 0);
+  themes.forEach((th, i) => {
+    const first = (th.items || [])[0];
+    const btn = document.createElement("button");
+    btn.className = "card";
+    btn.innerHTML = '<div class="theme-row" style="padding:12px">' +
+      (first ? thumbHtml(first, "thumb") : '<div class="thumb thumb-ph">▶</div>') +
+      '<div style="min-width:0"><p class="name">' + esc(th.name) + '</p>' +
+      '<p class="meta">' + (th.items || []).length + ' 個項目' + (th.dot ? '　<span class="pill-count">● Live</span>' : '') + '</p></div></div>';
+    btn.onclick = () => { currentThemeIdx = i; currentItemIdx = null; $("item-search").value = ""; renderItems(); showView("view-items"); };
+    grid.appendChild(btn);
+  });
+}
+
+function renderItems() {
+  const th = data.themes[currentThemeIdx];
+  if (!th) { renderThemes(); showView("view-themes"); return; }
+  rainbowTitle($("title-theme"), th.name);
+  const q = ($("item-search").value || "").trim();
+  const grid = $("item-grid");
+  grid.innerHTML = "";
+  const items = th.items || [];
+  const shown = q ? items.map((it, idx) => ({ it, idx })).filter(x => x.it.title.includes(q)) : items.map((it, idx) => ({ it, idx }));
+  $("item-empty").classList.toggle("hidden", items.length > 0);
+  shown.forEach(({ it, idx }) => {
+    const btn = document.createElement("button");
+    btn.className = "card";
+    btn.innerHTML = thumbHtml(it, "thumb") +
+      '<div class="body"><p class="name">' + esc(it.title) + '</p>' +
+      '<span class="tag ' + esc(it.type) + '">' + esc(it.type) + '</span></div>';
+    btn.onclick = () => openEdit(idx, false);
+    grid.appendChild(btn);
+  });
+}
+
+function fillCoverSelect(value) {
+  const sel = $("f-cover");
+  sel.innerHTML = "";
+  for (const c of coverCodes()) {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = c; sel.appendChild(o);
+  }
+  sel.value = value || "auto";
+  if (sel.value !== (value || "auto")) {
+    const o = document.createElement("option");
+    o.value = value; o.textContent = value; sel.appendChild(o); sel.value = value;
+  }
+}
+function openEdit(idx, isNew) {
+  const th = data.themes[currentThemeIdx];
+  if (!th) return;
+  editingNew = isNew;
+  rainbowTitle($("title-edit"), "編輯項目");
+  if (isNew) {
+    currentItemIdx = null;
+    $("f-title").value = ""; $("f-type").value = "playlist";
+    $("f-url").value = ""; $("f-id").value = "";
+    fillCoverSelect("auto");
+    $("btn-item-add").disabled = false;
+    $("btn-item-save").disabled = true;
+    $("btn-item-delete").disabled = true;
+  } else {
+    currentItemIdx = idx;
+    const it = th.items[idx];
+    $("f-title").value = it.title || ""; $("f-type").value = it.type || "playlist";
+    $("f-url").value = ""; $("f-id").value = it.id || "";
+    fillCoverSelect(it.cover || "auto");
+    $("btn-item-add").disabled = true;
+    $("btn-item-save").disabled = false;
+    $("btn-item-delete").disabled = false;
+  }
+  showView("view-edit");
+}
+function readForm() {
+  return {
+    title: $("f-title").value.trim(),
+    type: $("f-type").value,
+    id: $("f-id").value.trim(),
+    cover: $("f-cover").value.trim() || "auto",
+  };
+}
+function markModified() { try { localStorage.setItem(LS_DRAFT, JSON.stringify(data)); } catch (e) {} }
+
+/* ================= 項目／主題操作 ================= */
+function doAddItem() {
+  const th = data.themes[currentThemeIdx];
+  if (!th) return;
+  const item = readForm();
+  if (!item.title || !item.id) { alert("標題和 ID 都要填。ID 可以貼 YouTube 網址後按「解析網址」自動填。"); return; }
+  th.items = th.items || [];
+  th.items.push(item);
+  markModified();
+  setStatus("已新增「" + item.title + "」，記得按「同步到 GitHub」");
+  renderItems(); showView("view-items");
+}
+function doSaveItem() {
+  const th = data.themes[currentThemeIdx];
+  if (!th || currentItemIdx == null) return;
+  const item = readForm();
+  if (!item.title || !item.id) { alert("標題和 ID 都要填。"); return; }
+  th.items[currentItemIdx] = item;
+  markModified();
+  setStatus("已修改「" + item.title + "」，記得按「同步到 GitHub」");
+  renderItems(); showView("view-items");
+}
+function doDeleteItem() {
+  const th = data.themes[currentThemeIdx];
+  if (!th || currentItemIdx == null) return;
+  const it = th.items[currentItemIdx];
+  if (!confirm("要刪除「" + it.title + "」嗎？")) return;
+  th.items.splice(currentItemIdx, 1);
+  currentItemIdx = null;
+  markModified();
+  setStatus("已刪除「" + it.title + "」，記得按「同步到 GitHub」");
+  renderItems(); showView("view-items");
+}
+function doParseUrl() {
+  const r = parseYouTubeUrl($("f-url").value);
+  if (!r) {
+    alert("這個網址或嵌入碼解析不到 YouTube ID。\n請貼 watch?v=...、playlist?list=... 或 youtu.be/... 這種網址，或是直接貼 ID。\n\n如果是播放清單的嵌入碼，請貼整段 <iframe ...>，裡面一定要有 list=PL... 才抓得到；只有 https://www.youtube.com/embed/videoseries 沒有 list= 是抓不到的。");
+    return;
+  }
+  $("f-id").value = r.id;
+  $("f-type").value = r.type;
+  setStatus("已解析：類型 " + r.type + "，ID " + r.id + "（如果是直播，請把類型改成 live）");
+}
+function doPreview() {
+  const item = readForm();
+  if (!item.id) { alert("請先填 ID，或貼網址按「解析網址」。"); return; }
+  window.open(youtubeUrlFor(item), "_blank");
+}
+function doAddTheme() {
+  const name = $("new-theme-name").value.trim();
+  if (!name) { alert("請先填新主題的名字，例如：奇妙萌可"); return; }
+  data.themes.push({ name, cover: "auto", items: [] });
+  $("new-theme-name").value = "";
+  markModified(); renderThemes();
+  setStatus("已新增主題「" + name + "」");
+}
+function doRenameTheme() {
+  const th = data.themes[currentThemeIdx];
+  if (!th) return;
+  const name = prompt("主題改名：", th.name);
+  if (name == null) return;
+  const n = name.trim();
+  if (!n) { alert("主題名稱不能是空的。"); return; }
+  th.name = n;
+  markModified(); renderItems();
+  setStatus("主題已改名為「" + n + "」");
+}
+function doDeleteTheme() {
+  const th = data.themes[currentThemeIdx];
+  if (!th) return;
+  if (!confirm("要刪除主題「" + th.name + "」和裡面的 " + (th.items || []).length + " 個項目嗎？")) return;
+  const name = th.name;
+  data.themes.splice(currentThemeIdx, 1);
+  currentThemeIdx = null;
+  markModified(); renderThemes(); showView("view-themes");
+  setStatus("已刪除主題「" + name + "」");
+}
+function moveTheme(delta) {
+  const i = currentThemeIdx;
+  if (i == null) return;
+  const j = i + delta;
+  if (j < 0 || j >= data.themes.length) return;
+  const t = data.themes;
+  [t[i], t[j]] = [t[j], t[i]];
+  currentThemeIdx = j;
+  markModified(); renderItems();
+}
+
+/* ================= GitHub ================= */
+function ghApiUrl() {
+  return "https://api.github.com/repos/" + ghCfg.owner + "/" + ghCfg.repo + "/contents/" + ghCfg.path + "?ref=" + encodeURIComponent(ghCfg.branch);
+}
+function ghHeaders(withToken) {
+  const h = { "Accept": "application/vnd.github+json" };
+  if (withToken && ghCfg.token && ghCfg.token.trim()) h["Authorization"] = "Bearer " + ghCfg.token.trim();
+  return h;
+}
+async function ghGetFile() {
+  const res = await fetch(ghApiUrl(), { headers: ghHeaders(true) });
+  if (!res.ok) {
+    let msg = "HTTP " + res.status;
+    try { const j = await res.json(); if (j.message) msg += "：" + j.message; } catch (e) {}
+    throw new Error("GitHub 讀取失敗（" + msg + "）");
+  }
+  const j = await res.json();
+  const text = b64decodeUnicode(j.content || "");
+  return { data: JSON.parse(text), sha: j.sha };
+}
+function isModified() {
+  return !baseline || JSON.stringify(data) !== JSON.stringify(baseline);
+}
+async function downloadFromGitHub() {
+  if (isModified() && !confirm("你現在的修改還沒同步，從 GitHub 下載會蓋掉這些修改。要繼續下載嗎？")) return;
+  setStatus("正在從 GitHub 下載…");
+  try {
+    const r = await ghGetFile();
+    data = r.data;
+    githubSha = r.sha;
+    snapshotBaseline();
+    try { localStorage.setItem(LS_DRAFT, JSON.stringify(data)); } catch (e) {}
+    renderThemes(); showView("view-themes");
+    setStatus("已從 GitHub 下載 " + ghCfg.owner + "/" + ghCfg.repo + "，" + counts());
+  } catch (e) {
+    setStatus("下載失敗");
+    alert("下載失敗：\n" + e.message);
+  }
+}
+async function uploadToGitHub() {
+  if (!ghCfg.token || !ghCfg.token.trim()) {
+    alert("同步到 GitHub 需要一個權杖。\n請先按「GitHub 設定」，填入只給這個倉庫寫入權限的 Personal Access Token。\n權杖只存在這台裝置的瀏覽器裡，不會傳給別人。");
+    openGhSettings();
+    return;
+  }
+  const errors = validateCatalog(data).filter(p => p.level === "錯誤");
+  if (errors.length) {
+    const detail = errors.map(p => "• " + p.msg).join("\n");
+    if (!confirm("檢查發現 " + errors.length + " 個錯誤：\n" + detail + "\n\n要先修好再同步，還是直接同步？")) return;
+  }
+  data.wishUrl = $("wish-url").value.trim();
+  const summary = applyAutoLog() || "更新播放清單";
+  setStatus("正在同步到 GitHub…");
+  try {
+    // 先確認 GitHub 上的版本，避免蓋掉別人的修改；沒有先下載過時就用剛抓到的最新版 sha（之前 422 的原因就是沒帶 sha）
+    const current = await ghGetFile();
+    const sha = githubSha || current.sha;
+    if (githubSha && current.sha !== githubSha) {
+      if (!confirm("GitHub 上的檔案已經不是你下載的那一版了，可能是別人先改過。\n直接同步會蓋掉那邊的修改。\n\n要先按「從 GitHub 下載」再改，還是確定要蓋過去？")) return;
+    }
+    const body = {
+      message: "更新播放清單：" + summary,
+      content: b64encodeUnicode(JSON.stringify(data, null, 2) + "\n"),
+      branch: ghCfg.branch,
+      sha: current.sha,
+    };
+    const res = await fetch(ghApiUrl(), {
+      method: "PUT",
+      headers: Object.assign(ghHeaders(true), { "Content-Type": "application/json" }),
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      let msg = "HTTP " + res.status;
+      try { const j = await res.json(); if (j.message) msg += "：" + j.message; } catch (e) {}
+      throw new Error("同步失敗（" + msg + "）");
+    }
+    const j = await res.json();
+    githubSha = j.content && j.content.sha ? j.content.sha : current.sha;
+    snapshotBaseline();
+    try { localStorage.setItem(LS_DRAFT, JSON.stringify(data)); } catch (e) {}
+    renderThemes();
+    setStatus("已同步到 GitHub，App 下次開啟就會讀到新片單");
+    alert("同步完成：\n" + ghCfg.owner + "/" + ghCfg.repo + "（" + ghCfg.branch + "）/" + ghCfg.path + "\n\nApp 下次開啟就會讀到新片單。\nGitHub 的 raw 檔案有幾分鐘快取，如果 App 馬上沒看到新的，等一下或重開 App 再看。");
+  } catch (e) {
+    setStatus("同步失敗");
+    alert("同步失敗：\n" + e.message);
+  }
+}
+function saveLocal() {
+  data.wishUrl = $("wish-url").value.trim();
+  applyAutoLog();
+  const blob = new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "catalog.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  snapshotBaseline();
+  setStatus("已下載 catalog.json（更新紀錄已寫入）");
+}
+
+/* ================= 彈窗 ================= */
+function openModal(id) { $(id).classList.add("open"); }
+function closeModal(id) { $(id).classList.remove("open"); }
+function openGhSettings() {
+  $("gh-owner").value = ghCfg.owner; $("gh-repo").value = ghCfg.repo;
+  $("gh-branch").value = ghCfg.branch; $("gh-path").value = ghCfg.path;
+  $("gh-token").value = ghCfg.token || "";
+  openModal("modal-gh");
+}
+function renderCheck() {
+  const problems = validateCatalog(data);
+  const body = $("check-body");
+  if (!problems.length) { body.innerHTML = "<p>沒有問題，片單很乾淨。</p>"; return; }
+  body.innerHTML = problems.map(p =>
+    '<div class="check-item"><span class="' + (p.level === "錯誤" ? "err" : "warn") + '">【' + p.level + "】</span> " + esc(p.msg) + "</div>"
+  ).join("");
+}
+function renderLog() {
+  const body = $("log-body");
+  const log = data.log || [];
+  if (!log.length) { body.innerHTML = "<p>還沒有更新紀錄。</p>"; return; }
+  body.innerHTML = log.map((entry, i) =>
+    '<div class="log-item"><div class="d">' + esc(entry.date || "") + '</div><div>' + esc(entry.text || "") +
+    '</div><button class="btn btn-gray" style="min-height:36px; font-size:13px; margin-top:6px" data-del-log="' + i + '">刪除這筆</button></div>'
+  ).join("");
+  body.querySelectorAll("[data-del-log]").forEach(b => {
+    b.onclick = () => {
+      if (!confirm("要刪除這筆更新紀錄嗎？")) return;
+      data.log.splice(Number(b.dataset.delLog), 1);
+      markModified(); renderLog();
+    };
+  });
+}
+
+/* ================= 啟動 ================= */
+function wire() {
+  $("btn-download").onclick = downloadFromGitHub;
+  $("btn-upload").onclick = uploadToGitHub;
+  $("btn-gh-settings").onclick = openGhSettings;
+  $("btn-gh-save").onclick = () => {
+    ghCfg = {
+      owner: $("gh-owner").value.trim() || GH_DEFAULT.owner,
+      repo: $("gh-repo").value.trim() || GH_DEFAULT.repo,
+      branch: $("gh-branch").value.trim() || GH_DEFAULT.branch,
+      path: $("gh-path").value.trim() || GH_DEFAULT.path,
+      token: $("gh-token").value.trim(),
+    };
+    saveConfig(ghCfg);
+    closeModal("modal-gh");
+    setStatus("GitHub 設定已儲存（只存在這台裝置）");
+  };
+  $("btn-gh-clear").onclick = () => {
+    ghCfg.token = ""; saveConfig(ghCfg); $("gh-token").value = "";
+    setStatus("權杖已清除");
+  };
+  $("btn-gh-close").onclick = () => closeModal("modal-gh");
+  $("btn-check").onclick = () => { renderCheck(); openModal("modal-check"); };
+  $("btn-check-close").onclick = () => closeModal("modal-check");
+  $("btn-log").onclick = () => { renderLog(); openModal("modal-log"); };
+  $("btn-log-close").onclick = () => closeModal("modal-log");
+  $("btn-save-local").onclick = saveLocal;
+  $("wish-url").addEventListener("change", () => { data.wishUrl = $("wish-url").value.trim(); markModified(); });
+  $("btn-add-theme").onclick = doAddTheme;
+  $("new-theme-name").addEventListener("keydown", e => { if (e.key === "Enter") doAddTheme(); });
+  $("btn-back-themes").onclick = () => { renderThemes(); showView("view-themes"); };
+  $("btn-back-items").onclick = () => { renderItems(); showView("view-items"); };
+  $("item-search").addEventListener("input", renderItems);
+  $("btn-new-item").onclick = () => openEdit(null, true);
+  $("btn-rename-theme").onclick = doRenameTheme;
+  $("btn-move-theme-up").onclick = () => moveTheme(-1);
+  $("btn-move-theme-down").onclick = () => moveTheme(1);
+  $("btn-delete-theme").onclick = doDeleteTheme;
+  $("btn-parse").onclick = doParseUrl;
+  $("btn-preview").onclick = doPreview;
+  $("btn-item-add").onclick = doAddItem;
+  $("btn-item-save").onclick = doSaveItem;
+  $("btn-item-delete").onclick = doDeleteItem;
+  for (const id of ["modal-gh", "modal-check", "modal-log"]) {
+    $(id).addEventListener("click", e => { if (e.target === $(id)) closeModal(id); });
+  }
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+}
+
+async function init() {
+  wire();
+  renderThemes();
+  setStatus("正在載入片單…");
+  try {
+    const res = await fetch(RAW_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    data = await res.json();
+    githubSha = null;
+    snapshotBaseline();
+    try { localStorage.setItem(LS_DRAFT, JSON.stringify(data)); } catch (e) {}
+    renderThemes();
+    setStatus("已載入 GitHub 上的最新片單，" + counts());
+  } catch (e) {
+    try {
+      const draft = localStorage.getItem(LS_DRAFT);
+      if (draft) {
+        data = JSON.parse(draft);
+        snapshotBaseline(); renderThemes();
+        setStatus("GitHub 連不上，顯示這台裝置上次存的片單。按「從 GitHub 下載」再試一次。");
+        return;
+      }
+    } catch (e2) {}
+    if (EMBEDDED_CATALOG) {
+      data = EMBEDDED_CATALOG;
+      snapshotBaseline(); renderThemes();
+      setStatus("GitHub 連不上，顯示內建的片單。按「從 GitHub 下載」再試一次。");
+    } else {
+      setStatus("載入失敗，請檢查網路後按「從 GitHub 下載」。");
+    }
+  }
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
