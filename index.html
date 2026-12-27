@@ -37,13 +37,13 @@
     box-shadow:0 3px 0 #E75480;}
   .backbtn:active{transform:translateY(-48%);}
   .title-pill{display:inline-block; background:#fff; border:3px solid var(--pink);
-    border-radius:999px; padding:8px 26px; font-size:clamp(22px, 5vw, 32px); font-weight:900;
-    letter-spacing:2px; box-shadow:0 4px 14px rgba(255,107,157,.25); max-width:calc(100% - 130px);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; vertical-align:middle;}
+    border-radius:999px; padding:8px 22px; font-size:clamp(18px, 5.5vw, 32px); font-weight:900;
+    letter-spacing:2px; box-shadow:0 4px 14px rgba(255,107,157,.25); vertical-align:middle;}
   .title-pill .c:nth-child(5n+1){color:#FF6B9D;} .title-pill .c:nth-child(5n+2){color:#FF9F43;}
   .title-pill .c:nth-child(5n+3){color:#2ECC71;} .title-pill .c:nth-child(5n+4){color:#54A0FF;}
   .title-pill .c:nth-child(5n+5){color:#A55EEA;}
-  .rainbow-deco{position:absolute; right:2px; top:-6px; width:110px; height:60px; pointer-events:none; opacity:.9;}
+  .rainbow-deco{position:absolute; right:0; top:0; width:150px; height:84px; pointer-events:none; opacity:1; z-index:0;}
+  .topbar{position:relative; text-align:center; padding:34px 0 10px; min-height:64px;}
   /* ---- 按鈕 ---- */
   .btnrow{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:6px 0 14px;}
   button{font-family:inherit; cursor:pointer;}
@@ -105,8 +105,8 @@
     border-top:2px solid var(--lav); padding:10px 14px; font-size:14px; text-align:center;
     color:var(--ink); z-index:50;}
   .empty{text-align:center; color:var(--muted); padding:40px 10px; font-size:17px; line-height:1.8;}
-  .bunny{position:fixed; left:6px; bottom:46px; width:92px; z-index:5; pointer-events:none; opacity:.95;}
-  @media (max-width:600px){ .bunny{width:64px;} }
+  .bunny{position:fixed; left:8px; bottom:50px; width:124px; z-index:5; pointer-events:none; opacity:1;}
+  @media (max-width:600px){ .bunny{width:96px;} }
   .modal-bg{position:fixed; inset:0; background:rgba(45,42,74,.45); display:none;
     align-items:flex-start; justify-content:center; z-index:100; padding:20px 12px; overflow:auto;}
   .modal-bg.open{display:flex;}
@@ -132,6 +132,10 @@
     <path d="M26 60 A29 29 0 0 1 84 60" fill="none" stroke="#69DB7C" stroke-width="7"/>
     <path d="M33 60 A22 22 0 0 1 77 60" fill="none" stroke="#4DABF7" stroke-width="7"/>
     <path d="M40 60 A15 15 0 0 1 70 60" fill="none" stroke="#9775FA" stroke-width="7"/>
+    <g fill="#ffffff">
+      <ellipse cx="12" cy="59" rx="13" ry="6"/><ellipse cx="22" cy="55" rx="9" ry="5"/>
+      <ellipse cx="98" cy="59" rx="13" ry="6"/><ellipse cx="88" cy="55" rx="9" ry="5"/>
+    </g>
   </svg>
 
   <!-- 首頁：主題列表 -->
@@ -218,17 +222,21 @@
 
 <!-- 兔子吉祥物 -->
 <svg class="bunny" viewBox="0 0 100 110" aria-hidden="true">
-  <ellipse cx="50" cy="102" rx="34" ry="7" fill="#E8E0FF"/>
+  <ellipse cx="50" cy="102" rx="34" ry="7" fill="#8FD694"/>
+  <circle cx="20" cy="100" r="3" fill="#FF8FB1"/><circle cx="26" cy="103" r="2.4" fill="#FFD43B"/><circle cx="80" cy="100" r="3" fill="#FF8FB1"/><circle cx="74" cy="103" r="2.4" fill="#FFD43B"/>
   <ellipse cx="35" cy="28" rx="9" ry="22" fill="#fff" stroke="#FFB3C7" stroke-width="2" transform="rotate(-8 35 28)"/>
   <ellipse cx="65" cy="28" rx="9" ry="22" fill="#fff" stroke="#FFB3C7" stroke-width="2" transform="rotate(8 65 28)"/>
   <ellipse cx="35" cy="30" rx="4" ry="14" fill="#FFD6E8" transform="rotate(-8 35 30)"/>
   <ellipse cx="65" cy="30" rx="4" ry="14" fill="#FFD6E8" transform="rotate(8 65 30)"/>
   <ellipse cx="50" cy="72" rx="30" ry="30" fill="#fff" stroke="#FFB3C7" stroke-width="2"/>
+  <path d="M44 46 L52 40 L60 46 L52 52 Z" fill="#FF6B9D"/>
+  <path d="M44 46 L36 40 L38 52 Z" fill="#FF8FB1"/>
+  <path d="M60 46 L68 40 L66 52 Z" fill="#FF8FB1"/>
+  <circle cx="52" cy="46" r="3" fill="#E75480"/>
   <circle cx="39" cy="66" r="4" fill="#2D2A4A"/><circle cx="61" cy="66" r="4" fill="#2D2A4A"/>
   <circle cx="50" cy="76" r="3.5" fill="#FF8FB1"/>
   <path d="M44 82 Q50 87 56 82" fill="none" stroke="#2D2A4A" stroke-width="2" stroke-linecap="round"/>
   <circle cx="33" cy="74" r="5" fill="#FFD6E8" opacity=".7"/><circle cx="67" cy="74" r="5" fill="#FFD6E8" opacity=".7"/>
-  <path d="M42 46 L50 38 L58 46" fill="none" stroke="#FFB3C7" stroke-width="3" stroke-linecap="round"/>
 </svg>
 
 <div class="statusbar" id="statusbar">就緒</div>
@@ -474,8 +482,26 @@ function coverCodes() {
 }
 function thumbHtml(item, cls) {
   const url = thumbFor(item);
-  if (url) return '<img class="' + cls + '" src="' + esc(url) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;' + cls + ' thumb-ph&quot;>▶</div>\'">';
-  return '<div class="' + cls + ' thumb-ph">▶</div>';
+  if (!url) return '<div class="' + cls + ' thumb-ph">▶</div>';
+  // 縮圖載入失敗（例如影片被刪、直播結束縮圖不見）時改顯示預留圖，不要留灰色破圖
+  return '<div class="' + cls + '" style="position:relative;padding:0;overflow:hidden">' +
+    '<img src="' + esc(url) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
+    '<div class="thumb-ph" style="display:none;position:absolute;inset:0">▶</div></div>';
+}
+// 主題卡片用第一個縮圖還在的項目（有些直播結束後縮圖會不見，例如 Live直播第一個東森幼幼金曲的縮圖已經 404）
+async function themeThumbItem(theme) {
+  for (const it of (theme.items || [])) {
+    const url = thumbFor(it);
+    if (!url) continue;
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 2500);
+      const res = await fetch(url, { method: "HEAD", signal: ctl.signal });
+      clearTimeout(t);
+      if (res.ok) return it;
+    } catch (e) { /* 換下一個項目試 */ }
+  }
+  return null;
 }
 
 function renderThemes() {
@@ -486,15 +512,25 @@ function renderThemes() {
   const themes = data.themes || [];
   $("theme-empty").classList.toggle("hidden", themes.length > 0);
   themes.forEach((th, i) => {
-    const first = (th.items || [])[0];
     const btn = document.createElement("button");
     btn.className = "card";
-    btn.innerHTML = '<div class="theme-row" style="padding:12px">' +
-      (first ? thumbHtml(first, "thumb") : '<div class="thumb thumb-ph">▶</div>') +
-      '<div style="min-width:0"><p class="name">' + esc(th.name) + '</p>' +
-      '<p class="meta">' + (th.items || []).length + ' 個項目' + (th.dot ? '　<span class="pill-count">● Live</span>' : '') + '</p></div></div>';
+    const row = document.createElement("div");
+    row.className = "theme-row";
+    row.style.padding = "12px";
+    const thumbBox = document.createElement("div");
+    thumbBox.innerHTML = '<div class="thumb thumb-ph">▶</div>';
+    row.appendChild(thumbBox);
+    const txt = document.createElement("div");
+    txt.style.minWidth = "0";
+    txt.innerHTML = '<p class="name">' + esc(th.name) + '</p>' +
+      '<p class="meta">' + (th.items || []).length + ' 個項目' + (th.dot ? '　<span class="pill-count">● Live</span>' : '') + '</p>';
+    row.appendChild(txt);
+    btn.appendChild(row);
     btn.onclick = () => { currentThemeIdx = i; currentItemIdx = null; $("item-search").value = ""; renderItems(); showView("view-items"); };
     grid.appendChild(btn);
+    themeThumbItem(th).then(it => {
+      if (it && thumbBox.isConnected) thumbBox.innerHTML = thumbHtml(it, "thumb");
+    });
   });
 }
 
