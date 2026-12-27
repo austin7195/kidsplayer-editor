@@ -42,10 +42,17 @@
   .title-pill .c:nth-child(5n+1){color:#FF6B9D;} .title-pill .c:nth-child(5n+2){color:#FF9F43;}
   .title-pill .c:nth-child(5n+3){color:#2ECC71;} .title-pill .c:nth-child(5n+4){color:#54A0FF;}
   .title-pill .c:nth-child(5n+5){color:#A55EEA;}
-  .rainbow-deco{position:absolute; right:0; top:0; width:150px; height:84px; pointer-events:none; opacity:1; z-index:0;}
-  .topbar{position:relative; text-align:center; padding:34px 0 10px; min-height:64px;}
+  .rainbow-deco{position:absolute; top:0; width:150px; height:84px; pointer-events:none; opacity:1; z-index:0;}
+  .rainbow-deco.home{left:0; right:auto; width:120px; height:70px;}
+  .rainbow-deco.page{right:0; left:auto; width:150px; height:84px;}
+  .topbar{position:relative; text-align:center; padding:10px 0 10px; min-height:64px;}
+  .title-pill.wide{width:min(92%, 560px);}
   /* ---- 按鈕 ---- */
   .btnrow{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:6px 0 14px;}
+  .btnrow-gh{display:flex; gap:10px; justify-content:center; margin:6px 0 14px;}
+  .btnrow-gh .btn{flex:1 1 0; min-width:0; font-size:16px; padding:0 8px; white-space:nowrap;}
+  .btnrow-sub{display:flex; gap:8px; justify-content:center; margin:14px 0 4px; flex-wrap:wrap;}
+  .btnrow-sub .btn{min-height:44px; font-size:15px; padding:0 16px;}
   button{font-family:inherit; cursor:pointer;}
   .btn{border:0; border-radius:999px; color:#fff; font-weight:800; font-size:17px;
     min-height:52px; padding:0 22px; box-shadow:0 3px 0 rgba(0,0,0,.12);}
@@ -56,7 +63,7 @@
   .btn-danger{background:linear-gradient(180deg, #FF7B7B, #FF5252);}
   .btn:active{transform:translateY(2px); box-shadow:none;}
   .btn:disabled{opacity:.5;}
-  .btn-big{width:100%; font-size:19px;}
+  .btn-big{width:min(78%, 480px); font-size:19px; display:block; margin:0 auto;}
   /* ---- 卡片 ---- */
   .grid-themes{display:grid; grid-template-columns:1fr; gap:14px;}
   @media (min-width:700px){ .grid-themes{grid-template-columns:1fr 1fr;} }
@@ -78,6 +85,25 @@
   .tag.video{background:#E3F2FF; color:#1971C2;}
   .theme-row{display:flex; gap:12px; align-items:center;}
   .theme-row .thumb, .theme-row .thumb-ph{width:120px; flex:0 0 120px; aspect-ratio:4/3; border-radius:14px;}
+  .theme-side{flex:0 0 auto; display:flex; align-items:center; gap:6px; margin-left:auto;}
+  .theme-dots{color:#B9A8E8; font-size:22px; font-weight:900; line-height:1; letter-spacing:1px;}
+  .card-chev{width:44px; height:44px; border-radius:50%; background:#EDE9FE; color:#8B7CFF;
+    display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:700; flex:0 0 44px;}
+  .live-badge{position:absolute; left:8px; top:8px; background:#FF5252; color:#fff; font-size:12px;
+    font-weight:800; border-radius:6px; padding:2px 8px; z-index:2;}
+  .item-pencil{flex:0 0 auto; width:52px; height:52px; border-radius:50%; background:#FFD6E8;
+    color:#D6336C; border:0; font-size:24px; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(255,107,157,.35); margin-left:auto;}
+  /* 手機上的項目卡片照示意圖橫著排：縮圖在左、標題在右 */
+  @media (max-width:599px){
+    .grid-items .card{display:flex; align-items:center; gap:12px; padding:12px;}
+    .grid-items .card .thumb, .grid-items .card .thumb-ph{width:120px; flex:0 0 120px; aspect-ratio:4/3; border-radius:14px;}
+    .grid-items .card .body{flex:1 1 auto; min-width:0; padding:0;}
+  }
+  @media (min-width:600px){
+    .grid-items .card{position:relative;}
+    .item-pencil{position:absolute; right:10px; top:10px; margin-left:0;}
+  }
   /* ---- 表單 ---- */
   .form{background:#fff; border:2px solid var(--lav); border-radius:22px; padding:18px;
     box-shadow:0 4px 14px rgba(139,124,255,.18);}
@@ -125,7 +151,7 @@
 <body>
 <div class="wrap" id="app">
   <!-- 彩虹裝飾 -->
-  <svg class="rainbow-deco" viewBox="0 0 110 60" aria-hidden="true">
+  <svg class="rainbow-deco home" id="rainbow-deco" viewBox="0 0 110 60" aria-hidden="true">
     <path d="M5 60 A50 50 0 0 1 105 60" fill="none" stroke="#FF6B6B" stroke-width="7"/>
     <path d="M12 60 A43 43 0 0 1 98 60" fill="none" stroke="#FFA94D" stroke-width="7"/>
     <path d="M19 60 A36 36 0 0 1 91 60" fill="none" stroke="#FFD43B" stroke-width="7"/>
@@ -141,25 +167,22 @@
   <!-- 首頁：主題列表 -->
   <section id="view-themes">
     <div class="topbar">
-      <span class="title-pill" id="title-home"></span>
+      <span class="title-pill wide" id="title-home"></span>
     </div>
-    <div class="btnrow">
+    <div class="btnrow-gh">
       <button class="btn btn-pink" id="btn-download">⬇ 從 GitHub 下載</button>
       <button class="btn btn-purple" id="btn-upload">↻ 同步到 GitHub</button>
-      <button class="btn btn-gray" id="btn-gh-settings">⚙ GitHub 設定</button>
     </div>
-    <div class="btnrow">
-      <button class="btn btn-gray" id="btn-check">🔍 檢查清單</button>
-      <button class="btn btn-gray" id="btn-log">📋 更新紀錄</button>
-      <button class="btn btn-gray" id="btn-save-local">💾 下載 catalog.json</button>
-    </div>
-    <label class="section-title" for="wish-url" style="display:block">許願池網址</label>
-    <input class="search" type="url" id="wish-url" placeholder="許願池 Google Apps Script 網址">
     <div class="grid-themes" id="theme-grid"></div>
     <div class="empty hidden" id="theme-empty">還沒有主題，按下面新增一個吧。</div>
     <div style="height:16px"></div>
     <input class="search" type="text" id="new-theme-name" placeholder="新主題名稱，例如：奇妙萌可">
     <button class="btn btn-pink btn-big" id="btn-add-theme">＋ 新增主題</button>
+    <div class="btnrow-sub">
+      <button class="btn btn-gray" id="btn-check">🔍 檢查清單</button>
+      <button class="btn btn-gray" id="btn-log">📋 更新紀錄</button>
+      <button class="btn btn-gray" id="btn-gh-settings">⚙ GitHub 設定</button>
+    </div>
     <p class="hint" style="text-align:center">片單存在 GitHub（austin7195/kidsplayer-data），App 下次開啟就會讀到新片單。<br>GitHub 有幾分鐘快取，剛同步完 App 沒看到新的，等一下或重開 App 再看。</p>
   </section>
 
@@ -189,26 +212,26 @@
       <span class="title-pill" id="title-edit"></span>
     </div>
     <div class="form">
-      <label for="f-title">標題</label>
+      <label for="f-title">⭐ 標題</label>
       <input type="text" id="f-title" placeholder="例如：奇妙！萌可 第3季">
-      <label for="f-type">類型</label>
+      <label for="f-type">🏷 類型</label>
       <select id="f-type">
         <option value="playlist">playlist（播放清單）</option>
         <option value="live">live（直播）</option>
         <option value="video">video（單部影片）</option>
       </select>
-      <label for="f-url">YouTube 網址或嵌入碼</label>
-      <div class="urlrow">
-        <input type="text" id="f-url" placeholder="貼影片網址、播放清單網址或整段 &lt;iframe&gt; 嵌入碼">
-        <button class="btn btn-pink" id="btn-parse" style="flex:0 0 auto">✨ 解析網址</button>
-      </div>
+      <label for="f-url">▶ YouTube 網址或嵌入碼</label>
+      <textarea id="f-url" rows="3" placeholder="貼影片網址、播放清單網址或整段 &lt;iframe&gt; 嵌入碼"></textarea>
+      <div style="text-align:right; margin-top:8px"><button class="btn btn-pink" id="btn-parse">✨ 解析網址</button></div>
       <p class="field-note">播放清單的嵌入碼要整段貼，裡面一定要有 list=PL... 才抓得到；只有 /embed/videoseries 沒有 list= 是抓不到的。</p>
-      <label for="f-id">ID</label>
+      <label for="f-id"># ID</label>
       <input type="text" id="f-id" placeholder="影片 11 碼 ID，或播放清單 PL 開頭 ID">
-      <label for="f-cover">封面</label>
+      <label for="f-cover">🖼 封面</label>
       <select id="f-cover"></select>
       <p class="field-note">auto = 自動。live / video 會用 YouTube 縮圖；播放清單在 App 裡自動抓封面。</p>
-      <label class="checkline"><input type="checkbox" id="f-auto-log" checked><span>儲存時自動把新增／移除的項目寫進更新紀錄（只寫新增和移除，改標題、改名、移動順序不寫）</span></label>
+      <div style="background:#FFF0F5;border:2px solid #FFD6E8;border-radius:14px;padding:12px;margin-top:14px">
+        <label class="checkline" style="margin-top:0"><input type="checkbox" id="f-auto-log" checked><span>儲存時自動把新增／移除的項目寫進更新紀錄（只寫新增和移除，改標題、改名、移動順序不寫）</span></label>
+      </div>
       <div class="btnrow" style="margin-top:18px">
         <button class="btn btn-pink" id="btn-item-add">＋ 新增項目</button>
         <button class="btn btn-purple" id="btn-item-save">💾 儲存修改</button>
@@ -257,10 +280,13 @@
       <label for="gh-token">權杖 token（只存在這台裝置的瀏覽器裡，不會傳給別人）</label>
       <input type="password" id="gh-token" placeholder="github_pat_...（Fine-grained token，Contents 讀寫）">
       <p class="hint">下載公開倉庫不用權杖；同步到 GitHub 才需要。權杖到 GitHub 帳號設定 → Developer settings → Personal access tokens → Fine-grained tokens 產生，只勾 kidsplayer-data，Contents 讀寫，Metadata 唯讀。</p>
+      <label for="gh-wish">許願池網址 wishUrl</label>
+      <input type="url" id="gh-wish" placeholder="許願池 Google Apps Script 網址">
     </div>
     <div class="btnrow">
       <button class="btn btn-pink" id="btn-gh-save">儲存設定</button>
       <button class="btn btn-gray" id="btn-gh-clear">清除權杖</button>
+      <button class="btn btn-gray" id="btn-gh-save-local">💾 下載 catalog.json</button>
       <button class="btn btn-gray" id="btn-gh-close">關閉</button>
     </div>
   </div>
@@ -465,6 +491,12 @@ function applyAutoLog() {
 /* ================= 畫面 ================= */
 function showView(name) {
   for (const v of ["view-themes", "view-items", "view-edit"]) $(v).classList.toggle("hidden", v !== name);
+  // 兔子只在編輯畫面出現（照示意圖，首頁和項目列表沒有兔子）
+  const bunny = document.querySelector(".bunny");
+  if (bunny) bunny.style.display = name === "view-edit" ? "block" : "none";
+  // 彩虹在首頁靠左小一點，其他頁靠右（照示意圖）
+  const rb = $("rainbow-deco");
+  if (rb) rb.setAttribute("class", "rainbow-deco " + (name === "view-themes" ? "home" : "page"));
   window.scrollTo(0, 0);
 }
 function counts() {
@@ -506,30 +538,41 @@ async function themeThumbItem(theme) {
 
 function renderThemes() {
   rainbowTitle($("title-home"), "童趣屋片單編輯器");
-  $("wish-url").value = data.wishUrl || "";
   const grid = $("theme-grid");
   grid.innerHTML = "";
   const themes = data.themes || [];
   $("theme-empty").classList.toggle("hidden", themes.length > 0);
   themes.forEach((th, i) => {
-    const btn = document.createElement("button");
-    btn.className = "card";
+    const card = document.createElement("div");
+    card.className = "card";
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
     const row = document.createElement("div");
     row.className = "theme-row";
     row.style.padding = "12px";
     const thumbBox = document.createElement("div");
+    thumbBox.style.position = "relative";
     thumbBox.innerHTML = '<div class="thumb thumb-ph">▶</div>';
+    if (th.dot) thumbBox.insertAdjacentHTML("beforeend", '<span class="live-badge">LIVE</span>');
     row.appendChild(thumbBox);
     const txt = document.createElement("div");
     txt.style.minWidth = "0";
     txt.innerHTML = '<p class="name">' + esc(th.name) + '</p>' +
-      '<p class="meta">' + (th.items || []).length + ' 個項目' + (th.dot ? '　<span class="pill-count">● Live</span>' : '') + '</p>';
+      '<p class="meta"><span class="tag">▶ ' + (th.items || []).length + ' 個影片</span></p>';
     row.appendChild(txt);
-    btn.appendChild(row);
-    btn.onclick = () => { currentThemeIdx = i; currentItemIdx = null; $("item-search").value = ""; renderItems(); showView("view-items"); };
-    grid.appendChild(btn);
+    const side = document.createElement("div");
+    side.className = "theme-side";
+    side.innerHTML = '<span class="theme-dots">⋮</span><span class="card-chev">›</span>';
+    row.appendChild(side);
+    card.appendChild(row);
+    const open = () => { currentThemeIdx = i; currentItemIdx = null; $("item-search").value = ""; renderItems(); showView("view-items"); };
+    card.onclick = open;
+    card.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+    grid.appendChild(card);
     themeThumbItem(th).then(it => {
-      if (it && thumbBox.isConnected) thumbBox.innerHTML = thumbHtml(it, "thumb");
+      if (!it || !thumbBox.isConnected) return;
+      const ph = thumbBox.querySelector(".thumb-ph");
+      if (ph) ph.outerHTML = thumbHtml(it, "thumb");
     });
   });
 }
@@ -545,13 +588,23 @@ function renderItems() {
   const shown = q ? items.map((it, idx) => ({ it, idx })).filter(x => x.it.title.includes(q)) : items.map((it, idx) => ({ it, idx }));
   $("item-empty").classList.toggle("hidden", items.length > 0);
   shown.forEach(({ it, idx }) => {
-    const btn = document.createElement("button");
-    btn.className = "card";
-    btn.innerHTML = thumbHtml(it, "thumb") +
+    const card = document.createElement("div");
+    card.className = "card";
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
+    card.innerHTML = thumbHtml(it, "thumb") +
       '<div class="body"><p class="name">' + esc(it.title) + '</p>' +
       '<span class="tag ' + esc(it.type) + '">' + esc(it.type) + '</span></div>';
-    btn.onclick = () => openEdit(idx, false);
-    grid.appendChild(btn);
+    const pen = document.createElement("button");
+    pen.className = "item-pencil";
+    pen.textContent = "✏️";
+    pen.setAttribute("aria-label", "編輯這個項目");
+    pen.onclick = e => { e.stopPropagation(); openEdit(idx, false); };
+    card.appendChild(pen);
+    const open = () => openEdit(idx, false);
+    card.onclick = open;
+    card.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+    grid.appendChild(card);
   });
 }
 
@@ -741,7 +794,7 @@ async function uploadToGitHub() {
     const detail = errors.map(p => "• " + p.msg).join("\n");
     if (!confirm("檢查發現 " + errors.length + " 個錯誤：\n" + detail + "\n\n要先修好再同步，還是直接同步？")) return;
   }
-  data.wishUrl = $("wish-url").value.trim();
+  data.wishUrl = data.wishUrl || "";
   const summary = applyAutoLog() || "更新播放清單";
   setStatus("正在同步到 GitHub…");
   try {
@@ -780,7 +833,6 @@ async function uploadToGitHub() {
   }
 }
 function saveLocal() {
-  data.wishUrl = $("wish-url").value.trim();
   applyAutoLog();
   const blob = new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" });
   const a = document.createElement("a");
@@ -799,6 +851,7 @@ function openGhSettings() {
   $("gh-owner").value = ghCfg.owner; $("gh-repo").value = ghCfg.repo;
   $("gh-branch").value = ghCfg.branch; $("gh-path").value = ghCfg.path;
   $("gh-token").value = ghCfg.token || "";
+  $("gh-wish").value = data.wishUrl || "";
   openModal("modal-gh");
 }
 function renderCheck() {
@@ -840,6 +893,8 @@ function wire() {
       token: $("gh-token").value.trim(),
     };
     saveConfig(ghCfg);
+    data.wishUrl = $("gh-wish").value.trim();
+    markModified();
     closeModal("modal-gh");
     setStatus("GitHub 設定已儲存（只存在這台裝置）");
   };
@@ -847,13 +902,12 @@ function wire() {
     ghCfg.token = ""; saveConfig(ghCfg); $("gh-token").value = "";
     setStatus("權杖已清除");
   };
+  $("btn-gh-save-local").onclick = () => { closeModal("modal-gh"); saveLocal(); };
   $("btn-gh-close").onclick = () => closeModal("modal-gh");
   $("btn-check").onclick = () => { renderCheck(); openModal("modal-check"); };
   $("btn-check-close").onclick = () => closeModal("modal-check");
   $("btn-log").onclick = () => { renderLog(); openModal("modal-log"); };
   $("btn-log-close").onclick = () => closeModal("modal-log");
-  $("btn-save-local").onclick = saveLocal;
-  $("wish-url").addEventListener("change", () => { data.wishUrl = $("wish-url").value.trim(); markModified(); });
   $("btn-add-theme").onclick = doAddTheme;
   $("new-theme-name").addEventListener("keydown", e => { if (e.key === "Enter") doAddTheme(); });
   $("btn-back-themes").onclick = () => { renderThemes(); showView("view-themes"); };
@@ -880,6 +934,7 @@ function wire() {
 async function init() {
   wire();
   renderThemes();
+  showView("view-themes"); // 順便把兔子藏起來（首頁沒有兔子）、彩虹放到左邊
   setStatus("正在載入片單…");
   try {
     const res = await fetch(RAW_URL, { cache: "no-store" });
